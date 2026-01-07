@@ -9,9 +9,11 @@ set( CMAKE_CXX_RELEASE_FLAGS -O3 )
 add_library( obj STATIC obj.cpp )
 target_link_libraries( obj PUBLIC Boost::boost )
 
+add_library( draw STATIC draw.cpp )
+
 add_executable( tinyrenderer
     main.cpp
     tgaimage.cpp
 )
 
-target_link_libraries( tinyrenderer PUBLIC obj )
+target_link_libraries( tinyrenderer PUBLIC obj draw )

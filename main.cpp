@@ -1,7 +1,7 @@
+#include "draw.hpp"
 #include "obj.hpp"
 #include "tgaimage.h"
 #include <algorithm>
-#include <numeric>
 #include <print>
 #include <ranges>
 
@@ -10,33 +10,6 @@ constexpr TGAColor green { 0, 255,   0, 255 };
 constexpr TGAColor red { 0, 0, 255, 255 };
 constexpr TGAColor blue { 255, 128, 64, 255 };
 constexpr TGAColor yellow { 0, 200, 255, 255 };
-
-struct image_point
-{
-    int x;
-    int y;
-};
-
-void line( image_point a, image_point b, TGAImage &image, TGAColor color )
-{
-    const auto sx = std::min( a.x, b.x );
-    const auto sy = std::min( a.y, b.y );
-
-    const auto dx = static_cast< double >( b.x - a.x );
-    const auto dy = static_cast< double >( b.y - a.y );
-
-    const double step = 1.0 / std::max( std::abs(dx), std::abs(dy) );
-
-    for( auto s = 0.0; s < 1.0; s += step )
-    {
-        image.set(
-            static_cast< int >( a.x + dx * s ),
-            static_cast< int >( a.y + dy * s ),
-            color
-        );
-    }
-}
-
 
 auto main( int argc, char** argv ) -> int
 {
@@ -72,7 +45,7 @@ auto main( int argc, char** argv ) -> int
 	const auto max_x = std::ranges::fold_left( model.vertices | std::views::transform( get_x ), 0.0, []( auto a, auto b ){ return std::max( a, b ); } );
 	const auto max_y = std::ranges::fold_left( model.vertices | std::views::transform( get_y ), 0.0, []( auto a, auto b ){ return std::max( a, b ); } );
 
-	const auto scaled = [ & ]( const obj::vec3 &point ) -> image_point
+	const auto scaled = [ & ]( const obj::vec3 &point ) -> draw::point
 	{
     	return
         {
@@ -88,9 +61,9 @@ auto main( int argc, char** argv ) -> int
 
 	for( const auto &face : model.indices | std::views::chunk( 3 ) )
 	{
-	    line( scaled_vertex( face[ 0 ] ), scaled_vertex( face[ 1 ] ), image, red );
-	    line( scaled_vertex( face[ 1 ] ), scaled_vertex( face[ 2 ] ), image, red );
-	    line( scaled_vertex( face[ 2 ] ), scaled_vertex( face[ 0 ] ), image, red );
+	    draw::line( scaled_vertex( face[ 0 ] ), scaled_vertex( face[ 1 ] ), image, red );
+	    draw::line( scaled_vertex( face[ 1 ] ), scaled_vertex( face[ 2 ] ), image, red );
+	    draw::line( scaled_vertex( face[ 2 ] ), scaled_vertex( face[ 0 ] ), image, red );
 	}
 
 	for( auto &vertex : model.vertices )
