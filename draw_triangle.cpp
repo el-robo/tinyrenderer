@@ -11,19 +11,32 @@ auto main(int argc, char** argv) -> int
 {
 	TGAImage image(100, 100, TGAImage::RGB);
 
-    constexpr int ax =  7, ay = 63;
-    constexpr int bx = 12, by = 37;
-    constexpr int cx = 62, cy = 53;
+	{
+	    constexpr draw::triangle_points triangle {
+			.a={ .x=7, .y=63 },
+			.b={ .x=12, .y=37 },
+			.c={ .x=62, .y=53 }
+		};
 
-    draw::line( { ax, ay }, { bx, by }, image, blue );
-    draw::line( { cx, cy }, { bx, by }, image, green);
-    draw::line( { cx, cy }, { ax, ay }, image, yellow);
-    draw::line( { ax, ay }, { cx, cy }, image, red);
+        draw::line( triangle.a, triangle.b, image, blue );
+        draw::line( triangle.c, triangle.b, image, green);
+        draw::line( triangle.c, triangle.a, image, yellow );
+        draw::line( triangle.a, triangle.c, image, red );
 
-    image.set(ax, ay, white);
-    image.set(bx, by, white);
-    image.set(cx, cy, white);
+        image.set( triangle.a.x, triangle.a.y, white );
+        image.set( triangle.b.x, triangle.b.y, white );
+        image.set( triangle.c.x, triangle.c.y, white );
+	}
 
+	{
+	    constexpr draw::triangle_points triangle {
+			.a={ .x=12, .y=36 },
+			.b={ .x=62, .y=52 },
+			.c={ .x=62, .y=3 },
+		};
+
+		draw::triangle( triangle, image, yellow );
+	}
  	image.write_tga_file("output.tga");
  	return 0;
  }
