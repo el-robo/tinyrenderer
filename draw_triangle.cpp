@@ -10,33 +10,47 @@ constexpr TGAColor yellow { 0, 200, 255, 255 };
 auto main(int argc, char** argv) -> int
 {
 	TGAImage image(100, 100, TGAImage::RGB);
+	draw::depth_buffer depth;
 
-	{
-	    constexpr draw::triangle_points triangle {
-			.a={ .x=7, .y=63 },
-			.b={ .x=12, .y=37 },
-			.c={ .x=62, .y=53 }
-		};
+	// {
+	//     constexpr draw::triangle_points triangle {
+	// 		.a={ .x=7, .y=63 },
+	// 		.b={ .x=12, .y=37 },
+	// 		.c={ .x=62, .y=53 }
+	// 	};
 
-        draw::line( triangle.a, triangle.b, image, blue );
-        draw::line( triangle.c, triangle.b, image, green);
-        draw::line( triangle.c, triangle.a, image, yellow );
-        draw::line( triangle.a, triangle.c, image, red );
+ //        draw::line( triangle.a, triangle.b, image, blue );
+ //        draw::line( triangle.c, triangle.b, image, green);
+ //        draw::line( triangle.c, triangle.a, image, yellow );
+ //        draw::line( triangle.a, triangle.c, image, red );
 
-        image.set( triangle.a.x, triangle.a.y, white );
-        image.set( triangle.b.x, triangle.b.y, white );
-        image.set( triangle.c.x, triangle.c.y, white );
-	}
+ //        image.set( triangle.a.x, triangle.a.y, white );
+ //        image.set( triangle.b.x, triangle.b.y, white );
+ //        image.set( triangle.c.x, triangle.c.y, white );
+	// }
 
-	{
-	    constexpr draw::triangle_points triangle {
-			.a={ .x=12, .y=36 },
-			.b={ .x=62, .y=52 },
-			.c={ .x=62, .y=3 },
-		};
+	// draw::fill(
+ //    	{
+ //            .a={ .x=12, .y=36 },
+ //            .b={ .x=62, .y=52 },
+ //            .c={ .x=62, .y=3 },
+ //        },
+ //        image, blue
+	// );
+	//
 
-		draw::triangle( triangle, image, yellow );
-	}
+	const draw::triangle_points triangle {
+       	.a={ .x=7, .y=63 },
+        .b={ .x=12, .y=37 },
+        .c={ .x=62, .y=53 }
+    };
+
+	draw::fill(
+    	triangle,
+        image, green, blue, red,
+        depth
+	);
+
  	image.write_tga_file("output.tga");
  	return 0;
  }
