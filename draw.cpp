@@ -97,7 +97,7 @@ namespace draw
 
     inline auto inside( const triangle_weight &point_weight ) -> bool
     {
-        constexpr auto threshold = -0.01;
+        constexpr auto threshold = 0.0;
         return point_weight.a >= threshold && point_weight.b >= threshold && point_weight.c >= threshold;
     }
 
