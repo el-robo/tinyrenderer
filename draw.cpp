@@ -78,11 +78,6 @@ namespace draw
         );
     }
 
-    struct triangle_weight
-    {
-        double a, b, c;
-    };
-
     inline auto weight( const triangle_points &triangle, const point &point ) -> triangle_weight
     {
         const auto t = signed_area( triangle.a, triangle.b, triangle.c );
@@ -159,6 +154,11 @@ namespace draw
     {
         for( const auto &[point, weight] : weighted_points( triangle ) )
         {
+            if( !should_draw_and_update_z( image, depth, point ) )
+            {
+                continue;
+            }
+
             TGAColor color {
                 .bgra = {
                     static_cast< uint8_t >( interpolate( color_a[0], color_b[0], color_c[0], weight ) ),
@@ -172,4 +172,17 @@ namespace draw
         }
     }
 
+    void render( const triangle_points &triangle, const shader &shader, TGAImage &image, depth_buffer &depth )
+    {
+        for( const auto &[point, weight] : weighted_points( triangle ) )
+        {
+            if( !should_draw_and_update_z( image, depth, point ) )
+            {
+                continue;
+            }
+
+            auto color = shader( triangle, point, weight );
+            image.set( point.x, point.y, shader( triangle, point, weight ) );
+        }
+    }
 }
