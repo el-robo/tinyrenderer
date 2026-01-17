@@ -1,6 +1,6 @@
 #include "3dmath/face.hpp"
 #include "3dmath/matrix.hpp"
-#include "3dmath/point.hpp"
+#include "3dmath/vector.hpp"
 #include "draw.hpp"
 #include "parse/obj.hpp"
 #include "tgaimage.h"
@@ -98,6 +98,7 @@ struct phong_settings
     double ambient;
     double diffuse;
     double specular;
+    int shine;
 };
 
 static constexpr auto radians = std::numbers::pi / 180.0;
@@ -106,9 +107,8 @@ auto phong_shader( const math::vec3d &normal, const math::vec3d &light, const ph
 {
     const auto acos_angle = std::max( 0.0, dot( normal, light ) );
     const auto diffuse = acos_angle * settings.diffuse;
-    // const auto reflected = normalized(dot(normal, dot(normal, light) * 2 - light));
-    // const auto specular = std::pow(std::max(reflected[2], 0.), 35) * settings.specular;
-    const auto specular = 0.0;
+    const auto reflected = normalized( reflect( normal, light ) );
+    const auto specular = std::pow(std::max(reflected[2], 0.), settings.shine) * settings.specular;
     return std::clamp( settings.ambient + diffuse + specular, 0.0, 1.0 );
 }
 
@@ -182,7 +182,8 @@ auto main( int argc, char** argv ) -> int
     {
         .ambient = 0.3,
         .diffuse = 0.4,
-        .specular = 0.9
+        .specular = 0.9,
+        .shine = 8
     };
 
 	for( const auto &[face, draw_face] : faces( model, half_w, half_h ) )
