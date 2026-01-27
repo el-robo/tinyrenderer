@@ -1,0 +1,28 @@
+// Project tasks configuration. See https://zed.dev/docs/tasks for documentation.
+//
+// Example:
+[
+    {
+        "label": "build",
+        "command": "cmake --build build -j 6",
+        "shell": "system",
+    },
+    {
+        "label": "run",
+        "command": "cmake --build build -j 6 && time build/tinyrenderer models/african_head/african_head.obj",
+        "shell": "system",
+        "env": { "WAYLAND_DISPLAY": "wayland-0" },
+    },
+    {
+        "label": "run triangle",
+        "command": "cmake --build build -j 6 && time build/draw_triangle",
+        "shell": "system",
+        "env": { "WAYLAND_DISPLAY": "wayland-0" },
+    },
+    {
+        "label": "run qt",
+        "command": "cmake --build build -j 6 && build/qtinyrenderer models/african_head/african_head.obj",
+        "shell": "system",
+        "env": { "WAYLAND_DISPLAY": "wayland-0" },
+    }
+]

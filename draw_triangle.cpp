@@ -38,6 +38,12 @@ auto main(int argc, char** argv) -> int
  //        image, blue
 	// );
 	//
+	auto data = draw::make_draw_stuff(
+        image.width(), image.height(),
+        [ & ] ( const draw::point &point, const draw::color &color ) -> void {
+            image.set( point.x, point.y, color );
+        }
+    );
 
 	const draw::triangle_points triangle {
        	.a={ .x=7, .y=63 },
@@ -46,9 +52,9 @@ auto main(int argc, char** argv) -> int
     };
 
 	draw::fill(
+	    data,
     	triangle,
-        image, green, blue, red,
-        depth
+        green, blue, red
 	);
 
  	image.write_tga_file("output.tga");

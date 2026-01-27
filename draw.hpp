@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tgaimage.h"
+#include <cstdint>
 #include <functional>
 
 namespace draw
@@ -11,6 +12,14 @@ namespace draw
         int y;
         double depth;
     };
+
+    struct dimensions
+    {
+        int width;
+        int height;
+    };
+
+    using color = TGAColor;
 
     struct triangle_weight
     {
@@ -24,12 +33,35 @@ namespace draw
         point a, b, c;
     };
 
-    auto make_depth_buffer( size_t width, size_t height ) -> depth_buffer;
-    void line( const point &a, const point &b, TGAImage &image, TGAColor color, depth_buffer &depth );
-    void triangle( const triangle_points &triangle, TGAImage &image, TGAColor color, depth_buffer &depth );
-    void fill( const triangle_points &triangle, TGAImage &image, TGAColor color, depth_buffer &depth );
-    void fill( const triangle_points &triangle, TGAImage &image, TGAColor color_a, TGAColor color_b, TGAColor color_c, depth_buffer &depth );
+    using draw_handler = std::function< void( point, color ) >;
+    using shader = std::function< color( const triangle_points &triangle, point, triangle_weight ) >;
 
-    using shader = std::function< TGAColor( const triangle_points &triangle, point, triangle_weight ) >;
-    void render( const triangle_points &triangle, const shader &, TGAImage &image, depth_buffer &depth );
+    struct draw_stuff
+    {
+        dimensions size;
+        depth_buffer depth;
+        draw_handler draw;
+    };
+
+    draw_stuff make_draw_stuff( int width, int height, draw_handler draw );
+
+    auto make_depth_buffer( size_t width, size_t height ) -> depth_buffer;
+
+    void line(
+        draw_stuff &draw,
+        const point &a,
+        const point &b,
+        color color
+    );
+
+    void triangle( draw_stuff &data, const triangle_points &triangle, color color );
+    void fill( draw_stuff &data, const triangle_points &triangle, color color );
+
+    void fill(
+        draw_stuff &data,
+        const triangle_points &triangle,
+        color color_a, color color_b, color color_c
+    );
+
+    void render( draw_stuff &data, const triangle_points &triangle, const shader & );
 }

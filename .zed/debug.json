@@ -1,0 +1,21 @@
+// Project-local debug tasks
+//
+// For more documentation on how to configure debug tasks,
+// see: https://zed.dev/docs/debugger
+[
+    {
+        "adapter": "CodeLLDB",
+        "label": "triangle",
+        "request": "launch",
+        "program": "build/draw_triangle",
+        "env": { "WAYLAND_DISPLAY": "wayland-0" }
+    },
+    {
+        "adapter": "CodeLLDB",
+        "label": "tinyrenderer",
+        "request": "launch",
+        "program": "build/tinyrenderer",
+        "args": [ "models/diablo3_pose.obj" ],
+        "env": { "WAYLAND_DISPLAY": "wayland-0" }
+    }
+]

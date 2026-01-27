@@ -9,21 +9,30 @@ namespace draw
 {
     constexpr auto depth_limit = -100.0;
 
+    draw_stuff make_draw_stuff( int width, int height, draw_handler draw )
+    {
+        return {
+            .size = { .width=width, .height=height },
+            .depth = make_depth_buffer( width, height ),
+            .draw = std::move( draw )
+        };
+    }
+
     auto make_depth_buffer( size_t width, size_t height ) -> depth_buffer
     {
         return depth_buffer( width * height, depth_limit );
     }
 
-    inline auto should_draw_and_update_z( TGAImage &image, depth_buffer &buffer, const point &point ) -> bool
+    inline auto should_draw_and_update_z( draw_stuff &data, const point &point ) -> bool
     {
-        if( point.x < 0 || point.x >= image.width() ||
-            point.y < 0 || point.y >= image.height() )
+        if( point.x < 0 || point.x >= data.size.width ||
+            point.y < 0 || point.y >= data.size.height )
         {
             return false;
         }
 
-        const auto pos = (point.y * image.width()) + point.x;
-        auto &current_depth = buffer[ pos ];
+        const auto pos = (point.y * data.size.width) + point.x;
+        auto &current_depth = data.depth[ pos ];
 
         if( current_depth > point.depth )
         {
@@ -40,7 +49,7 @@ namespace draw
         return static_cast< int >( std::floor( value + approach_integer ) );
     }
 
-    void line( const point &a, const point &b, TGAImage &image, TGAColor color)
+    void line( draw_stuff &data, const point &a, const point &b, color color )
     {
         const auto start_x = std::min( a.x, b.x );
         const auto end_x = std::max( a.x, b.x );
@@ -50,23 +59,25 @@ namespace draw
         const auto delta_y = static_cast< double >( end_y - start_y );
         const double step = 1.0 / std::max( std::abs(delta_x), std::abs(delta_y) );
 
-        for( auto s = 0.0; s < 1.0; s += step )
+        for( auto interpolated = 0.0; interpolated < 1.0; interpolated += step )
         {
-            image.set(
-                round( start_x + (delta_x * s) ),
-                round( start_y + (delta_y * s) ),
+            data.draw(
+                {
+                    .x = round( start_x + (delta_x * interpolated) ),
+                    .y = round( start_y + (delta_y * interpolated) )
+                },
                 color
             );
         }
 
-        image.set( end_x, end_y, color );
+        data.draw( { .x=end_x, .y=end_y }, color );
     }
 
-    void triangle( const triangle_points &triangle, TGAImage &image, TGAColor color, depth_buffer &depth )
+    void triangle( draw_stuff &data, const triangle_points &triangle, color color )
     {
-        line( triangle.a, triangle.b, image, color );
-        line( triangle.b, triangle.c, image, color );
-        line( triangle.c, triangle.a, image, color );
+        line( data, triangle.a, triangle.b, color );
+        line( data, triangle.b, triangle.c, color );
+        line( data, triangle.c, triangle.a, color );
     }
 
     auto signed_area( const point &a, const point &b, const point &c ) -> double
@@ -80,13 +91,13 @@ namespace draw
 
     inline auto weight( const triangle_points &triangle, const point &point ) -> triangle_weight
     {
-        const auto t = signed_area( triangle.a, triangle.b, triangle.c );
+        const auto base = signed_area( triangle.a, triangle.b, triangle.c );
 
         return
         {
-            .a=signed_area( point, triangle.b, triangle.c ) / t,
-            .b=signed_area( point, triangle.c, triangle.a ) / t,
-            .c=signed_area( point, triangle.a, triangle.b ) / t
+            .a=signed_area( point, triangle.b, triangle.c ) / base,
+            .b=signed_area( point, triangle.c, triangle.a ) / base,
+            .c=signed_area( point, triangle.a, triangle.b ) / base
         };
     }
 
@@ -134,32 +145,30 @@ namespace draw
         }
     }
 
-    void fill( const triangle_points &triangle, TGAImage &image, TGAColor color, depth_buffer &depth )
+    void fill( draw_stuff &data, const triangle_points &triangle, color color )
     {
         for( const auto &[point, weight] : weighted_points( triangle ) )
         {
-            if( should_draw_and_update_z( image, depth, point ) )
+            if( should_draw_and_update_z( data, point ) )
             {
-                image.set( point.x, point.y, color );
+                data.draw( point, color );
             }
         }
     }
 
     void fill(
+        draw_stuff &data,
         const triangle_points &triangle,
-        TGAImage &image,
-        TGAColor color_a, TGAColor color_b, TGAColor color_c,
-        depth_buffer &depth
-    )
+        color color_a, color color_b, color color_c )
     {
         for( const auto &[point, weight] : weighted_points( triangle ) )
         {
-            if( !should_draw_and_update_z( image, depth, point ) )
+            if( !should_draw_and_update_z( data, point ) )
             {
                 continue;
             }
 
-            TGAColor color {
+            color color {
                 .bgra = {
                     static_cast< uint8_t >( interpolate( color_a[0], color_b[0], color_c[0], weight ) ),
                     static_cast< uint8_t >( interpolate( color_a[1], color_b[1], color_c[1], weight ) ),
@@ -168,21 +177,24 @@ namespace draw
                 }
             };
 
-            image.set( point.x, point.y, color );
+            data.draw( point, color );
         }
     }
 
-    void render( const triangle_points &triangle, const shader &shader, TGAImage &image, depth_buffer &depth )
+    void render(
+        draw_stuff &data,
+        const triangle_points &triangle,
+        const shader &shader )
     {
         for( const auto &[point, weight] : weighted_points( triangle ) )
         {
-            if( !should_draw_and_update_z( image, depth, point ) )
+            if( !should_draw_and_update_z( data, point ) )
             {
                 continue;
             }
 
             auto color = shader( triangle, point, weight );
-            image.set( point.x, point.y, shader( triangle, point, weight ) );
+            data.draw( point, shader( triangle, point, weight ) );
         }
     }
 }
